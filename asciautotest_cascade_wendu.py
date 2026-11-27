@@ -333,7 +333,7 @@ if __name__ == '__main__':
     t2 = threading.Thread(target=link_check, args=(q,))
     t1.daemon = True
     t2.daemon = True
-    t2.start()
+    # t2.start()
     t1.start()
     while True:
         if not q.empty():

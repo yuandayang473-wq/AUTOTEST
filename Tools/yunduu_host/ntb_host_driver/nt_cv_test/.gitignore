@@ -1,0 +1,17 @@
+*.o
+*.mod
+*.mod.c
+*.symvers
+*.order
+*.ko
+
+*.o.cmd
+*.mod.cmd
+*.ko.cmd
+*.symvers.cmd
+*.order.cmd
+
+temp_rootfs
+rootfs.cpio.gz
+rootfs_new.cpio.gz
+rootfs_new.cpio.gzls

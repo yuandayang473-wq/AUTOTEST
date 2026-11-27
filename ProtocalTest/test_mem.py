@@ -97,6 +97,7 @@ class TestMEM:
             assert dma_devices, "未发现DMA设备，无法执行PCIe_SYS_MEM_006"
 
             for device in mep_devices:
+                METHOD.set_memory_enable(device.device_bdf, enable=True)
                 BASE.execute_run(f"lspci -s {device.device_bdf}")
                 bars = self._get_memory_bars(device.device_bdf)
                 assert bars, f"mep设备{device.device_bdf}未发现可访问Memory BAR"

@@ -28,7 +28,7 @@ class TestLink:
     config.config = [
         {"file": "Device.yaml", "name": "UUT", "key": "UUT_01"},
     ]
-    speed_dict = {"2.5GT/s": 1, "5GT/s": 2, "8GT/s": 3, "16GT/s": 4, "32GT/s": 5}
+    speed_dict = {"2.5GT/s": 1, "5GT/s": 2, "8GT/s": 3, "16GT/s": 4, "32GT/s": 5, "64GT/s": 6}
     ep_dsp_pairs = []
     current_speed_pre = {}
     aer_info_before = {}
@@ -82,9 +82,9 @@ class TestLink:
     def _run_speed_case(self, speed_code: int, speed_name: str):
         for ep_bdf, dsp_bdf in self.ep_dsp_pairs:
             METHOD.speed_change(dsp_bdf, speed_code)
-            cap_speed, cap_width, current_speed, current_width = METHOD.get_speed_width(ep_bdf)
+            cap_speed, cap_width, current_speed, current_width = METHOD.get_speed_width(dsp_bdf)
             LOGGER.info("速率变化后ep_bdf:{} cap_speed:{} current_speed:{}".format(
-                ep_bdf, cap_speed, current_speed
+                dsp_bdf, cap_speed, current_speed
             ))
             assert current_speed == speed_name, f"速率变化验证失败: {ep_bdf}"
 
@@ -130,5 +130,6 @@ class TestLink:
             self._run_speed_case(3, "8GT/s")
             self._run_speed_case(4, "16GT/s")
             self._run_speed_case(5, "32GT/s")
+            self._run_speed_case(6, "64GT/s")
 
 

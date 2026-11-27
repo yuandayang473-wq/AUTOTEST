@@ -69,8 +69,9 @@ class Method:
 
             # 只考虑基础和合成模式，即最多只有2个switch情况，其它多switch情况暂不考虑
             # 判断哪个switch有mep，即sw0
-            mep_list = BASE.execute_run(f'lspci -vvv | grep -B 10 -E "{mep_vd}|SDTECH Device 2006" | grep "^[0-9a-f]"', i_record_cmd=True).get_origin_data().split("\n")
-            mep_ep_list = [key + ":"  + mep_ep[0:7] for mep_ep in mep_list]
+            mep_list = BASE.execute_run(f'lspci -vvv | grep -B 10 -E "{mep_vd}|SDTECH Device 2006" | grep "^[0-9a-f]"', i_exit_code=True, i_record_cmd=True).get_origin_data().split("\n")
+            if mep_list:
+                mep_ep_list = [key + ":"  + mep_ep[0:7] for mep_ep in mep_list]
             # sw_bdf = [{'usp': xxx,
             # 'eps': [{'dsp': xxx,'ep': xxx,'driver': xxx,'name': xxx},{}...],
             # 'mep': {'dsp': xxx, 'ep': xxx, 'driver': xxx},
@@ -257,12 +258,19 @@ class Method:
         parent = self.get_parent_device(bdf)
         children = self.get_children_device(bdf)
         error_status = self.get_error_status_info(bdf)
+        # if Type == 'EP':
+        #     if f'{sub_id}' == '205e:2005':
+        #         Type = 'DMA'
+        #     if f'{sub_id}' == '205e:2006':
+        #         Type = 'MEP'
+        #     if f'{sub_id}' == '205e:2004':
+        #         Type = 'NTB'
         if Type == 'EP':
-            if f'{sub_id}' == '205e:2005':
+            if f'{device_id}' == '0020':
                 Type = 'DMA'
-            if f'{sub_id}' == '205e:2006':
+            if f'{device_id}' == '0000':
                 Type = 'MEP'
-            if f'{sub_id}' == '205e:2004':
+            if f'{device_id}' == '205e:2004':
                 Type = 'NTB'
         return device(bdf, device_id, vendor_id, Type, class_code, cap_speed,
                       cap_width, current_speed, current_width, driver, slot, parent, children, error_status, switch_id)
@@ -467,9 +475,8 @@ class Method:
         """
             修改 PCIe 链路速率 (Target Link Speed)
             :param bdf: PCI 设备地址，如 "0000:17:00.0"
-            :param gen: 目标代际 (1=Gen1, 2=Gen2, 3=Gen3, 4=Gen4, 5=Gen5)
+            :param gen: 目标代际 (1=Gen1, 2=Gen2, 3=Gen3, 4=Gen4, 5=Gen5, 6=Gen6)
         """
-        assert gen in (1, 2, 3, 4, 5), "gen must be 1~5"
         LOGGER.info(f"修改{dsp}对应链路速率为gen{gen}")
         self.setpci_bits(dsp, "CAP_EXP+30", 3, 0, gen)
         self.link_retrain(dsp)
@@ -906,7 +913,7 @@ class Method:
     def insmod_dma_driver(self, ip, user, password):
         BASE.execute_run("lsmod |grep yundu_dma", i_exit_code = True)
         if BASE.ssh.get_exit_code() != 0:
-            self.upload_file_to_server(r'Tools\yundu_h\yd_dma', 'yd_dma',
+            self.upload_file_to_server(r'Tools\yunduu_host\yd_dma', 'yd_dma',
                                          ip, user, password)
             BASE.execute_run("cd yd_dma; make; insmod yundu_dma.ko")
         else:
@@ -918,7 +925,7 @@ class Method:
     def insmod_ntb_driver(self, ip, user, password):
         BASE.execute_run("lsmod |grep sudo_ntb", i_exit_code = True)
         if BASE.ssh.get_exit_code() != 0:
-            self.upload_file_to_server(r'Tools\yundu_h\yd_ntb', 'yd_ntb',
+            self.upload_file_to_server(r'Tools\yunduu_host\yd_ntb', 'yd_ntb',
                                          ip, user, password)
             BASE.execute_run("cd yd_ntb; make; insmod sudo_ntb.ko")
         else:

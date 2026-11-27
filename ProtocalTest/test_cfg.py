@@ -36,6 +36,10 @@ class TestCFG:
 				assert type_devices, f"未发现{target_type}设备，无法覆盖PCIe_SYS_CFG_001"
 				for device in type_devices:
 					assert METHOD.read_config_lspci(device.device_bdf) is True, f"{device.device_bdf}设备配置空间应该可读"
+					try:
+						METHOD.set_memory_enable(device.device_bdf, enable=False)
+					finally:
+						METHOD.set_memory_enable(device.device_bdf, enable=True)
 
 	def test_pcie_sys_cfg_002(self):
 		with BASE.ssh_connect(uut=self.config.config["UUT"]):
@@ -43,6 +47,10 @@ class TestCFG:
 			assert ep_devices, "未发现EP设备，无法执行PCIe_SYS_CFG_002"
 			for device in ep_devices:
 				assert METHOD.read_config_lspci(device.device_bdf) is True, f"{device.device_bdf}设备配置空间应该可读"
+				try:
+					METHOD.set_memory_enable(device.device_bdf, enable=False)
+				finally:
+					METHOD.set_memory_enable(device.device_bdf, enable=True)
 
 
 if __name__ == '__main__':

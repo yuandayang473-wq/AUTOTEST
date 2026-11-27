@@ -73,3 +73,13 @@ After setup:
 source .venv/bin/activate
 pytest '@tests_to_run.txt'
 ```
+
+## 导出功耗日志到 Excel
+
+安装依赖后，执行以下命令可将 `.log` 文件中的每个完整 `power_read` 数据段导出为 Excel；生成的行会按 `total_power` 从小到大排序：
+
+```powershell
+python .\Tools\log_power_to_excel.py .\input.log -o .\power_readings.xlsx
+```
+
+输出列依次为：`temp`、`VDD(V)`、`VDDA(V)`、`VDDA125(V)`、`VDD18(V)`、`VDDA18(V)`、`IDD(A)`、`IDDA(A)`、`IDDA125(A)`、`IDD18(A)`、`IDDA18(A)`、`Power(W)`。其中 `CH3` 的电压和电流分别写入 `VDDA125(V)` 与 `IDDA125(A)`。
