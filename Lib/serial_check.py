@@ -1,6 +1,3 @@
-# coding: utf-8
-# author: Sun
-# date: 2024/10/31
 import queue
 import threading
 import traceback

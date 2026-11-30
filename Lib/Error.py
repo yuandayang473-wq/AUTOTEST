@@ -1,15 +1,5 @@
 #! /usr/bin/python3
 # coding=utf-8
-"""
-@Author  :   陈进文
-@Contact :   jinwen.chen@ins-ict.com
-@Software:   V2
-@File    :   Error.py
-@Time    :   2022/8/17
-@Version :   1.0
-@License :   Copyright ©ins  2022 . All Rights Reserved.
-@Desc    :   None
-"""
 from .Constant import ErrCode, Status
 
 

@@ -18,7 +18,7 @@ from Lib.logger import Logger
 BASE = Base()
 LOGGER = Logger()
 
-@singleton
+# @singleton
 class Method:
     def get_bdf(self):
         """
@@ -160,7 +160,7 @@ class Method:
             tasks.extend((dsp, 'DSP') for dsp in dspbdf_list)
 
             sw_devices = []
-            with ThreadPoolExecutor(max_workers=4) as executor:
+            with ProcessPoolExecutor(max_workers=4) as executor:
                 future_map = {
                     executor.submit(self.get_device, bdf, dev_type, sw_id): (bdf, dev_type)
                     for bdf, dev_type in tasks
