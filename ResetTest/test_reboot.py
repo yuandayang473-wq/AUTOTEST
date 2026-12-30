@@ -46,6 +46,7 @@ class TestReboot():
         METHOD.upload_file_to_server(local_log, self.remote_log, uut["ip"], uut["username"], uut["password"])
 
     @pytest.fixture(scope="class", autouse=True)
+    @classmethod
     def setup_teardown(self, request):
         # setup
         LOGGER.sys(f"开始执行测试用例组:{request.cls}".center(100, "-"))

@@ -5,6 +5,9 @@ import pytest
 from Lib import *
 import os
 
+from Lib.Config import YamlLoadConfig
+
+
 # from Lib.logger import Logger
 # LOGGER = Logger()
 
@@ -12,6 +15,24 @@ import os
 # 添加自定义命令行参数
 def pytest_addoption(parser):
     """添加自定义命令行参数"""
+    parser.addoption(
+        "--ip",
+        action="store",
+        default=None,
+        help="目标设备的 IP 地址，未指定时为 None",
+    )
+    parser.addoption(
+        "--username",
+        action="store",
+        default=None,
+        help="目标设备的用户名，未指定时为 None",
+    )
+    parser.addoption(
+        "--password",
+        action="store",
+        default=None,
+        help="目标设备的密码，未指定时为 None",
+    )
     parser.addoption(
         "--aer-access-check",
         action="store",
@@ -36,6 +57,23 @@ def pytest_addoption(parser):
 
 PROJECT_ROOT = os.path.abspath(os.path.dirname(__file__))
 
+def pytest_sessionstart(session):
+    overrides = {
+        name: session.config.getoption(f"--{name}")
+        for name in ("ip", "username", "password")
+    }
+    overrides = {name: value for name, value in overrides.items() if value is not None}
+    if not overrides:
+        raise Exception("请传入主机信息！！！")
+
+    config = YamlLoadConfig(cfg_name="Device.yaml")
+    data = config.get_config()
+    uut = config.data("UUT_01")
+    if not isinstance(uut, dict):
+        raise pytest.UsageError("Config\\Device.yaml 中的 UUT_01 必须是配置映射")
+    if any(uut.get(name) != value for name, value in overrides.items()):
+        uut.update(overrides)
+        config.dump_config(data)
 
 def _collect_item_env_hints(item):
     hints = []

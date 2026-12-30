@@ -30,6 +30,7 @@ class TestLoopSbr:
     sw_targets = []
 
     @pytest.fixture(scope="class", autouse=True)
+    @classmethod
     def setup_teardown(self, request):
         # setup
         LOGGER.sys(f"开始执行测试用例组:{request.cls}".center(100, "-"))
